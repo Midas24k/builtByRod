@@ -1,0 +1,5 @@
+import {ParticleField} from './ParticleField';
+
+export function HomeIntro(){return (
+<section className="hero" id="home"><div className="hero-art" aria-hidden="true"><ParticleField/><div className="particle-glow"></div></div><div className="hero-inner"><div className="eyebrow"><span className="line"></span> Independent digital development studio</div><h1><span className="hero-line"><span>Your vision.</span></span><span className="hero-line"><span>My code.</span></span><span className="hero-line gold"><span>Endless</span></span><span className="hero-line gold"><span>possibilities.</span></span></h1><p>Custom websites, powerful applications and smarter business systems. Crafted for people who are ready to build something better.</p><div className="actions"><a className="btn" href="/start/">Let's build something</a><a className="btn outline" href="#work">Explore my work</a></div></div><div className="hero-bottom"><span>DESIGN &nbsp; / &nbsp; DEVELOPMENT &nbsp; / &nbsp; AUTOMATION</span><a href="#work">Scroll to explore <span>↓</span></a></div></section>
+);}

@@ -1,0 +1,2 @@
+import Link from 'next/link';
+export function Footer(){return <footer className="footer wrap"><div><Link className="wordmark" href="/">builtby<span>rod</span><small>.me</small></Link><p>Not ordinary. Built by Rod.</p></div><div className="footer-links"><Link href="/work/">Work</Link><Link href="/lab/">Build Lab</Link><Link href="/start/">Contact</Link><a href="https://github.com/Midas24k" target="_blank" rel="noopener noreferrer">GitHub</a></div><p>© 2026 Built by Rod</p></footer>}
