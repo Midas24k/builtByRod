@@ -10,5 +10,5 @@ export const metadata: Metadata = {
 };
 export const viewport: Viewport = {themeColor:'#0b0d10',width:'device-width',initialScale:1};
 export default function RootLayout({children}:{children:React.ReactNode}) {
-  return <html lang="en"><body><a className="skip" href="#main">Skip to content</a><Header/><main id="main">{children}</main><Footer/><ScrollEffects/></body></html>;
+  return <html lang="en"><body suppressHydrationWarning><a className="skip" href="#main">Skip to content</a><Header/><main id="main">{children}</main><Footer/><ScrollEffects/></body></html>;
 }

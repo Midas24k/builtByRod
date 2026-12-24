@@ -80,3 +80,10 @@ nav a[aria-current=page]:not(.btn){color:var(--gold);text-decoration:underline;t
 .home-founder-copy p:not(.eyebrow):not(.founder-role){margin-top:14px;max-width:650px}
 .home-founder-copy .btn{margin-top:20px}
 @media(max-width:730px){.home-about{grid-template-columns:1fr;gap:24px;padding:30px 0 36px}.home-founder-art{height:205px}.home-founder-moniker{font-size:7rem}}
+
+.founder-photo.founder-portrait{height:auto;background:var(--panel)}
+.founder-portrait>img{display:block;width:100%;height:auto}
+
+.home-founder-art.home-founder-portrait{height:auto;background:var(--panel)}
+.home-founder-portrait:before{content:none}
+.home-founder-portrait>img{display:block;width:100%;height:auto}
