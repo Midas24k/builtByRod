@@ -41,14 +41,38 @@ directly to Formspree over HTTPS. Only a 2xx JSON response with ok equal
 to true confirms acceptance. Inbox delivery is separate. There is no
 automatic retry because the service may have accepted a timed-out request.
 
-After owner approval, create a Formspree form and verify its recipient.
-Check current pricing, submission limits, retention and privacy terms.
-Enable spam filtering and restrict allowed domains where supported.
-Review the site's privacy notice and allow https://formspree.io in
-connect-src if a CSP is configured. Set NEXT_PUBLIC_FORMSPREE_ID to the
-eight-character public form ID in the intended Amplify branch and rebuild.
-Keep account credentials private. Remove the variable and rebuild to disable.
-Verify acceptance and inbox delivery with an approved test before launch.
+### Local preview
+
+Set `NEXT_PUBLIC_FORMSPREE_ID=xgayrvvk` in ignored `.env.local`.
+Restart the dev server or run `npm run build` again. The resulting
+`out/` has a live destination. Never publish this local export.
+Run `EXPECTED_FORMSPREE_ID=xgayrvvk python tests/inquiry.py` against
+that build to intercept the actual browser POST and check all four fields.
+The test variable only sets the expected URL. Manually clicking Send
+outside the test will contact Formspree and requires separate approval.
+
+### AWS Amplify Hosting preview only
+
+1. After approval, select the app under Amplify Hosting and open **Hosting →
+   Environment variables → Manage variables**. Leave `NEXT_PUBLIC_FORMSPREE_ID`
+   unset or empty for **All branches** and production. Use **Add variable
+   override** for the connected preview branch only (`feature/consultation-delivery`)
+   and enter `xgayrvvk`. If the console requires a shared value, use an
+   empty default. Never put the real ID in the shared value or build spec.
+2. In Formspree, verify the recipient, spam settings and retention policy.
+   Restrict submissions to the exact preview hostname shown in Amplify
+   where supported. Avoid wildcard Amplify domains. Check whether the
+   restriction affects other forms in the project. A restricted form may
+   reject localhost or missing referrers. Use an approved origin for live
+   tests. If a CSP applies, allow https://formspree.io in connect-src.
+3. Save and, only after deployment approval, rebuild the preview branch
+   from source with `npm run build` and serve `out/`. Next.js embeds public
+   variables at build time. Changing or removing the override requires a
+   fresh build. Never promote the preview artifact to production.
+4. Verify the preview on `/start/` and confirm production has no send
+   action. After separate test approval, submit once and check the provider
+   response, matching inbox notification and Reply-To header against the
+   submitted email. Keep credentials out of public variables.
 
 For local regression tests with Python Playwright and /usr/bin/chromium,
 run the following from the repository root. Never publish the test export.
@@ -57,5 +81,5 @@ The browser test fulfills local assets from disk and intercepts all requests.
 ```sh
 NEXT_PUBLIC_FORMSPREE_ID=mocktest npm run build
 python tests/inquiry.py
-npm run build
+NEXT_PUBLIC_FORMSPREE_ID= npm run build
 ```

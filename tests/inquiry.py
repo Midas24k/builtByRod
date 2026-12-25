@@ -1,6 +1,22 @@
-"""Run with Python Playwright and Chromium against a mocktest static export."""
+"""Run with Python Playwright and Chromium against an intercepted static export."""
+from email.parser import BytesParser
+from email.policy import default
+from os import getenv
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
+
+endpoint = "https://formspree.io/f/" + getenv("EXPECTED_FORMSPREE_ID", "mocktest")
+
+
+def payload(request):
+    assert request.method == "POST"
+    assert request.headers["accept"] == "application/json"
+    header = "Content-Type: " + request.headers["content-type"] + "\r\n\r\n"
+    body = BytesParser(policy=default).parsebytes(header.encode() + request.post_data_buffer)
+    return [(part.get_param("name", header="content-disposition"),
+             part.get_payload(decode=True).decode().replace("\r\n", "\n"))
+            for part in body.iter_parts()]
+
 
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path='/usr/bin/chromium', args=['--no-sandbox'])
@@ -11,7 +27,7 @@ with sync_playwright() as pw:
 
         def intercept(route):
             url = route.request.url
-            if url == 'https://formspree.io/f/mocktest':
+            if url == endpoint:
                 calls.append(route)
             elif url.startswith('https://local.test/'):
                 path = Path('out') / url.split('?', 1)[0].removeprefix('https://local.test/')
@@ -32,6 +48,8 @@ with sync_playwright() as pw:
         prepare = page.locator('#contact-form [type=submit]')
         page.fill('#name', 'Test User')
         page.fill('#email', 'test@example.com')
+        website = 'https://example.com/' if width == 375 else ''
+        page.fill('#website', website)
         for field, value in [('email', 'wrong'), ('website', 'ftp://example.com'),
                              ('name', '   '), ('message', '   ')]:
             selector = '#' + field
@@ -51,7 +69,10 @@ with sync_playwright() as pw:
             page.wait_for_timeout(200)
             assert len(calls) == count
             route = calls[-1]
-            assert b'test@example.com' in route.request.post_data_buffer
+            assert sorted(payload(route.request)) == sorted([
+                ('name', 'Test User'), ('email', 'test@example.com'),
+                ('website', website), ('message', estimate)
+            ])
             if result:
                 route.fulfill(status=result[0], json={'ok': result[1]},
                               headers={'Access-Control-Allow-Origin': '*'})
@@ -64,5 +85,5 @@ with sync_playwright() as pw:
                 expect(send).to_have_text('Request accepted')
                 expect(send).to_be_disabled()
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
-        print(width, 'passed')
+        print(width, endpoint, 'intercepted and verified')
         page.close()
