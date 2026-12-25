@@ -35,8 +35,8 @@ Type check and static production build. Desktop browser regression checks cover 
 
 ## Consultation delivery
 
-The static export serves /start/ from out/. Preparing a brief stays local.
-A configured build adds a separate send action that posts the four fields
+The static export serves /start/ from out/. Copy and download stay local.
+A configured build shows Send consultation request immediately. One click validates and posts the four fields
 directly to Formspree over HTTPS. Only a 2xx JSON response with ok equal
 to true confirms acceptance. Inbox delivery is separate. There is no
 automatic retry because the service may have accepted a timed-out request.

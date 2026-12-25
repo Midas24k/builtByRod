@@ -10,7 +10,6 @@ const endpoint =
 
 export function ProjectInquiry() {
   const [message, setMessage] = useState('');
-  const [brief, setBrief] = useState('');
   const [status, setStatus] = useState('');
   const messageRef = useRef<HTMLTextAreaElement>(null);
   useEffect(() => {
@@ -30,7 +29,6 @@ export function ProjectInquiry() {
   const sending = delivery === 'sending';
   function clear() {
     setDelivery('idle');
-    setBrief('');
     setStatus('');
   }
   function useEstimate(text: string) {
@@ -42,7 +40,7 @@ export function ProjectInquiry() {
   }
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (pending.current || delivery === 'accepted') return;
+    const action = (e.nativeEvent as SubmitEvent).submitter?.id;
     const form = e.currentTarget;
     const data = new FormData(form);
     const field = (key: string) => String(data.get(key) ?? '').trim();
@@ -61,16 +59,15 @@ export function ProjectInquiry() {
     if (website && !/^https?:\/\//i.test(website))
       return invalid('website', 'Use an http:// or https:// website address.');
     if (!details) return invalid('message', 'Describe your project.');
-    setBrief(
-      `BUILT BY ROD | CONSULTATION REQUEST\n\nName: ${name}\nEmail: ${email}\nWebsite: ${website || 'Not provided'}\n\nProject details:\n${details}`,
-    );
-    setStatus('Your brief is ready. Nothing has been sent.');
+    const brief = `BUILT BY ROD | CONSULTATION REQUEST\n\nName: ${name}\nEmail: ${email}\nWebsite: ${website || 'Not provided'}\n\nProject details:\n${details}`;
+    if (action === 'copy-brief') return void copy(brief);
+    if (action === 'download-brief') return download(brief);
+    if (action === 'send-request') void send(form);
   }
 
   async function send(form: HTMLFormElement) {
     if (
       !endpoint ||
-      !brief ||
       pending.current ||
       delivery === 'accepted' ||
       !form.reportValidity()
@@ -100,7 +97,7 @@ export function ProjectInquiry() {
       pending.current = false;
     }
   }
-  async function copy() {
+  async function copy(brief: string) {
     try {
       await navigator.clipboard.writeText(brief);
       setStatus('Brief copied to clipboard.');
@@ -108,7 +105,7 @@ export function ProjectInquiry() {
       setStatus('Clipboard unavailable. Download your brief instead.');
     }
   }
-  function download() {
+  function download(brief: string) {
     const url = URL.createObjectURL(new Blob([brief], { type: 'text/plain' }));
     const a = document.createElement('a');
     a.href = url;
@@ -132,7 +129,7 @@ export function ProjectInquiry() {
             </p>
             <p className="contact-note">
               {endpoint
-                ? 'Prepare your brief, then send it via Formspree or keep a copy.'
+                ? 'Send your request via Formspree. You can also copy or download your brief without sending it.'
                 : 'Prepare a brief to copy or download. Online submission is unavailable.'}
             </p>
             <p>
@@ -215,47 +212,37 @@ export function ProjectInquiry() {
                 placeholder="Tell me about your project..."
               ></textarea>
             </label>
-            <button
-              disabled={sending || delivery === 'accepted'}
-              type="submit"
-              className="btn"
-            >
-              Prepare consultation request
-            </button>
+            {endpoint && (
+              <button
+                disabled={sending || delivery === 'accepted'}
+                type="submit"
+                className="btn"
+                id="send-request"
+              >
+                {sending
+                  ? 'Sending…'
+                  : delivery === 'accepted'
+                    ? 'Request accepted'
+                    : delivery === 'failed'
+                      ? 'Try again'
+                      : 'Send consultation request'}
+              </button>
+            )}
             <div id="contact-status" role="status">
               {status}
             </div>
-            <div id="brief-actions" hidden={!brief}>
-              {' '}
-              {endpoint && (
-                <button
-                  type="button"
-                  className="btn"
-                  disabled={sending || delivery === 'accepted'}
-                  onClick={(e) => send(e.currentTarget.form!)}
-                >
-                  {sending
-                    ? 'Sending…'
-                    : delivery === 'accepted'
-                      ? 'Request accepted'
-                      : delivery === 'failed'
-                        ? 'Try again'
-                        : 'Send consultation request'}
-                </button>
-              )}
+            <div id="brief-actions">
               <button
-                type="button"
+                type="submit"
                 className="btn outline"
                 id="copy-brief"
-                onClick={copy}
               >
                 Copy brief
               </button>
               <button
-                type="button"
+                type="submit"
                 className="btn outline"
                 id="download-brief"
-                onClick={download}
               >
                 Download brief
               </button>

@@ -45,7 +45,8 @@ with sync_playwright() as pw:
         page.click('#use-estimate')
         estimate = page.input_value('#message')
         assert estimate
-        prepare = page.locator('#contact-form [type=submit]')
+        send = page.locator('#send-request')
+        expect(send).to_have_text('Send consultation request')
         page.fill('#name', 'Test User')
         page.fill('#email', 'test@example.com')
         website = 'https://example.com/' if width == 375 else ''
@@ -55,14 +56,17 @@ with sync_playwright() as pw:
             selector = '#' + field
             old = page.input_value(selector)
             page.fill(selector, value)
-            prepare.click()
-            assert not page.is_visible('#brief-actions') and not calls
+            send.click()
+            assert page.locator('#contact-form :invalid').count() and not calls
             page.fill(selector, old)
-        prepare.click()
+        page.context.grant_permissions(['clipboard-read', 'clipboard-write'])
+        page.click('#copy-brief')
+        expect(page.locator('#contact-status')).to_have_text('Brief copied to clipboard.')
+        assert estimate in page.evaluate('navigator.clipboard.readText()')
         with page.expect_download() as download:
             page.click('#download-brief')
         assert estimate in download.value.path().read_text()
-        send = page.locator('#brief-actions button').first
+        assert not calls
         for count, result in enumerate([None, (429, True), (200, False), (200, True)], 1):
             send.evaluate('(b)=>{b.click(); b.click()}')
             expect(send).to_be_disabled()
